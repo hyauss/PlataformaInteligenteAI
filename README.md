@@ -1,6 +1,6 @@
 <div align="center">
 
-# Plataforma Inteligente AI
+# SIGRU AI
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://python.org)
 [![Flask](https://img.shields.io/badge/Flask-3.0%2B-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
