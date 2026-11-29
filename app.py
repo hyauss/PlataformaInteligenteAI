@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 
@@ -5,7 +7,14 @@ from services.prediction_service import realizar_previsao
 
 
 app = Flask(__name__)
-CORS(app)
+
+cors_origins_env = os.environ.get("CORS_ORIGINS", "*").strip()
+cors_origins = (
+    "*"
+    if cors_origins_env == "*"
+    else [origin.strip() for origin in cors_origins_env.split(",") if origin.strip()]
+)
+CORS(app, resources={r"/*": {"origins": cors_origins}})
 
 
 # ==========================================================
@@ -51,10 +60,11 @@ def predict():
 
     except Exception as erro:
 
-        return jsonify({
-            "erro": "Erro interno ao realizar previsão",
-            "detalhes": str(erro)
-        }), 500
+        app.logger.exception("Erro interno ao realizar previsão")
+        payload = {"erro": "Erro interno ao realizar previsão"}
+        if app.debug:
+            payload["detalhes"] = str(erro)
+        return jsonify(payload), 500
 
 
 # ==========================================================
@@ -62,10 +72,10 @@ def predict():
 # ==========================================================
 
 if __name__ == "__main__":
-    import os
     port = int(os.environ.get("PORT", 5001))
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
     app.run(
         host="0.0.0.0",
         port=port,
-        debug=True
+        debug=debug
     )
